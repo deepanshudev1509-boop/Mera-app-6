@@ -18,12 +18,22 @@ jobs:
           cd "$FOLDER"
           chmod -R 755 .
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          # AppCompat fix
-          if ! grep -q "appcompat" app/build.gradle.kts; then
-            sed -i "s/implementation(libs.appcompat)/implementation(\"androidx.appcompat:appcompat:1.7.0\")/" app/build.gradle.kts
-            grep -q "appcompat" app/build.gradle.kts || sed -i "/dependencies {/a \    implementation(\"androidx.appcompat:appcompat:1.7.0\")" app/build.gradle.kts
+          echo "===== BUILD FILE ====="
+          ls app/
+          cat app/build.gradle.kts 2>/dev/null || cat app/build.gradle
+          echo "===== TOML FILE ====="
+          cat gradle/libs.versions.toml
+          # TOML me appcompat add karo agar nahi hai
+          if ! grep -q "appcompat" gradle/libs.versions.toml; then
+            echo 'appcompat = "androidx.appcompat:appcompat:1.7.0"' >> gradle/libs.versions.toml
           fi
-          cat app/build.gradle.kts
+          # Gradle file me add karo
+          if ! grep -q "appcompat" app/build.gradle.kts app/build.gradle 2>/dev/null; then
+            echo "ADDING APPCOMPAT..."
+            sed -i 's/implementation(libs.appcompat)/implementation("androidx.appcompat:appcompat:1.7.0")/' app/build.gradle.kts 2>/dev/null || true
+            sed -i '/dependencies {/a \    implementation("androidx.appcompat:appcompat:1.7.0")' app/build.gradle.kts 2>/dev/null || sed -i "/dependencies {/a \    implementation 'androidx.appcompat:appcompat:1.7.0'" app/build.gradle
+          fi
+          cat app/build.gradle.kts 2>/dev/null || cat app/build.gradle
           gradle assembleDebug --no-configuration-cache --stacktrace
       - name: Get SHA
         run: |
