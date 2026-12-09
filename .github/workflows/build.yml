@@ -17,13 +17,17 @@ jobs:
           FOLDER=$(find . -maxdepth 1 -type d -name "voice-party*" | head -n 1)
           cd "$FOLDER"
           chmod -R 755 .
-          # MainActivity.kt khud fix karo - kholne ki zaroorat nahi!
           FILE=$(find . -name "MainActivity.kt" | head -n 1)
           echo "Fixing $FILE"
           sed -i 's/import androidx.appcompat.app.AppCompatActivity/import androidx.activity.ComponentActivity/' "$FILE"
           sed -i 's/AppCompatActivity/ComponentActivity/g' "$FILE"
+          # R wala import fix - yehi last error hai
+          NS=$(grep -o 'namespace = "[^"]*"' app/build.gradle.kts | cut -d'"' -f2)
+          echo "Namespace = $NS"
+          if ! grep -q "import $NS.R" "$FILE"; then
+            sed -i "/^package /a import $NS.R" "$FILE"
+          fi
           cat "$FILE"
-          # Foojay fix
           sed -i '/foojay/d' settings.gradle.kts
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           gradle assembleDebug --no-configuration-cache --stacktrace
