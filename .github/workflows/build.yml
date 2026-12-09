@@ -18,8 +18,25 @@ jobs:
           cd "$FOLDER"
           chmod -R 755 .
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          ls -lh debug.keystore
+          # AppCompat fix
+          if ! grep -q "appcompat" app/build.gradle.kts; then
+            sed -i "s/implementation(libs.appcompat)/implementation(\"androidx.appcompat:appcompat:1.7.0\")/" app/build.gradle.kts
+            grep -q "appcompat" app/build.gradle.kts || sed -i "/dependencies {/a \    implementation(\"androidx.appcompat:appcompat:1.7.0\")" app/build.gradle.kts
+          fi
+          cat app/build.gradle.kts
           gradle assembleDebug --no-configuration-cache --stacktrace
       - name: Get SHA
         run: |
-          FOLDER=$(find . -maxdepth 
+          FOLDER=$(find . -maxdepth 1 -type d -name "voice-party*" | head -n 1)
+          keytool -list -v -keystore "$FOLDER/debug.keystore" -alias androiddebugkey -storepass android -keypass android > sha.txt
+          cat sha.txt
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-and-sha
+          path: voice-party*/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload SHA File
+        uses: actions/upload-artifact@v4
+        with:
+          name: sha-file
+          path: sha.txt
