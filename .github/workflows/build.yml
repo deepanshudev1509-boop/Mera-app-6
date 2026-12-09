@@ -12,8 +12,10 @@ jobs:
       - name: Build APK
         run: |
           unzip -o *.zip
-          FOLDER=$(ls -d voice-party* | head -n 1)
+          FOLDER=$(find . -maxdepth 1 -type d -name "voice-party*" | head -n 1)
+          echo "Folder is $FOLDER"
           cd "$FOLDER"
+          ls -la
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: Get SHA
