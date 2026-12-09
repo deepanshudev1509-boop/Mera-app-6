@@ -13,11 +13,10 @@ jobs:
         run: |
           unzip -o *.zip
           FOLDER=$(find . -maxdepth 1 -type d -name "voice-party*" | head -n 1)
-          echo "Folder is $FOLDER"
           cd "$FOLDER"
-          ls -la
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          chmod 755 gradlew
+          ls -l gradlew
+          bash ./gradlew assembleDebug
       - name: Get SHA
         run: |
           keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android > sha.txt
