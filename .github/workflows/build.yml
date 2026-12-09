@@ -9,14 +9,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
       - name: Build APK
         run: |
           unzip -o *.zip
           FOLDER=$(find . -maxdepth 1 -type d -name "voice-party*" | head -n 1)
           cd "$FOLDER"
-          chmod 755 gradlew
-          ls -l gradlew
-          bash ./gradlew assembleDebug
+          gradle assembleDebug --stacktrace
       - name: Get SHA
         run: |
           keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android > sha.txt
