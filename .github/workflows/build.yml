@@ -1,25 +1,32 @@
-name: Build APK + SHA
+name: Build APK and SHA
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
-
-      - name: Unzip and Build APK
+      - name: Build APK
         run: |
           unzip -o *.zip
           FOLDER=$(ls -d voice-party* | head -n 1)
-          echo "Folder is $FOLDER"
           cd "$FOLDER"
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
-          echo "APK_PATH=$(pwd)/app/build/outputs/apk/debug/app-debug.apk" >> $GITHUB_ENV
-          ls -lh app/build/outputs/apk/debug/
-
-      - name: Get SHA1 and
+          ./gradlew assembleDebug
+      - name: Get SHA
+        run: |
+          keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android > sha.txt
+          cat sha.txt
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-and-sha
+          path: voice-party*/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload SHA File
+        uses: actions/upload-artifact@v4
+        with:
+          name: sha-file
+          path: sha.txt
