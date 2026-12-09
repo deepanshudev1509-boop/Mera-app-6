@@ -26,38 +26,37 @@ jobs:
           class MainActivity : ComponentActivity() {
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
-                  val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40,40,40,40) }
-                  val tvStatus = TextView(this).apply { text = "Voice Party - Ready"; textSize = 22f }
-                  val etName = EditText(this).apply { hint = "Apna Naam" }
-                  val etRoom = EditText(this).apply { hint = "Room Code" }
-                  val btnCreate = Button(this).apply { text = "Create Room" }
-                  val btnJoin = Button(this).apply { text = "Join Room" }
-                  val btnStart = Button(this).apply { text = "Start Voice" }
-                  val btnStop = Button(this).apply { text = "Stop Voice" }
-                  btnCreate.setOnClickListener { tvStatus.text = "Room Created: " + etRoom.text.toString(); Toast.makeText(this, "Room Created", Toast.LENGTH_SHORT).show() }
-                  btnJoin.setOnClickListener { tvStatus.text = "Joined: " + etRoom.text.toString(); Toast.makeText(this, "Joined", Toast.LENGTH_SHORT).show() }
-                  btnStart.setOnClickListener { tvStatus.text = "Voice Started"; Toast.makeText(this, "Started", Toast.LENGTH_SHORT).show() }
-                  btnStop.setOnClickListener { tvStatus.text = "Voice Stopped"; Toast.makeText(this, "Stopped", Toast.LENGTH_SHORT).show() }
-                  layout.addView(tvStatus); layout.addView(etName); layout.addView(etRoom); layout.addView(btnCreate); layout.addView(btnJoin); layout.addView(btnStart); layout.addView(btnStop)
-                  setContentView(layout)
+                  try {
+                      val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40,40,40,40) }
+                      val tvStatus = TextView(this).apply { text = "Voice Party - Ready"; textSize = 22f }
+                      val etName = EditText(this).apply { hint = "Apna Naam" }
+                      val etRoom = EditText(this).apply { hint = "Room Code" }
+                      val btnCreate = Button(this).apply { text = "Create Room" }
+                      val btnJoin = Button(this).apply { text = "Join Room" }
+                      val btnStart = Button(this).apply { text = "Start Voice" }
+                      val btnStop = Button(this).apply { text = "Stop Voice" }
+                      btnCreate.setOnClickListener { tvStatus.text = "Room Created: " + etRoom.text.toString(); Toast.makeText(this, "Room Created", Toast.LENGTH_SHORT).show() }
+                      btnJoin.setOnClickListener { tvStatus.text = "Joined: " + etRoom.text.toString(); Toast.makeText(this, "Joined", Toast.LENGTH_SHORT).show() }
+                      btnStart.setOnClickListener { tvStatus.text = "Voice Started"; Toast.makeText(this, "Started", Toast.LENGTH_SHORT).show() }
+                      btnStop.setOnClickListener { tvStatus.text = "Voice Stopped"; Toast.makeText(this, "Stopped", Toast.LENGTH_SHORT).show() }
+                      layout.addView(tvStatus); layout.addView(etName); layout.addView(etRoom); layout.addView(btnCreate); layout.addView(btnJoin); layout.addView(btnStart); layout.addView(btnStop)
+                      setContentView(layout)
+                  } catch (e: Exception) {
+                      val tv = TextView(this).apply { text = "Error: " + e.message }
+                      setContentView(tv)
+                  }
               }
           }
           EOF
+          # Theme fix - Crash ka dusra reason
+          MANIFEST=$(find . -name "AndroidManifest.xml" | head -n 1)
+          sed -i 's/android:theme="[^"]*"/android:theme="@android:style\/Theme.Material.Light.NoActionBar"/g' "$MANIFEST"
+          cat "$MANIFEST"
           sed -i '/foojay/d' settings.gradle.kts
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           gradle assembleDebug --no-configuration-cache --stacktrace
-      - name: Get SHA
-        run: |
-          FOLDER=$(find . -maxdepth 1 -type d -name "voice-party*" | head -n 1)
-          keytool -list -v -keystore "$FOLDER/debug.keystore" -alias androiddebugkey -storepass android -keypass android > sha.txt
-          cat sha.txt
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-and-sha
           path: voice-party*/app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload SHA File
-        uses: actions/upload-artifact@v4
-        with:
-          name: sha-file
-          path: sha.txt
